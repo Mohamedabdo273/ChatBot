@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم بوت واتساب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #25D366;
+            --dark: #075E54;
+            --light: #DCF8C6;
+            --white: #ffffff;
+            --gray: #f5f5f5;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+        }
+        
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        /* الشريط الجانبي */
+        .sidebar {
+            width: 250px;
+            background-color: var(--dark);
+            color: white;
+            padding: 20px 0;
+            transition: all 0.3s;
+        }
+        
+        .logo {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .logo h2 {
+            font-size: 1.5rem;
+        }
+        
+        .nav-menu {
+            margin-top: 30px;
+        }
+        
+        .nav-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+            border-right: 3px solid transparent;
+        }
+        
+        .nav-item:hover, .nav-item.active {
+            background-color: rgba(255,255,255,0.1);
+            border-right: 3px solid var(--primary);
+        }
+        
+        .nav-item i {
+            margin-left: 10px;
+            font-size: 1.1rem;
+        }
+        
+        /* المحتوى الرئيسي */
+        .main-content {
+            flex: 1;
+            padding: 20px;
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .header h1 {
+            color: var(--dark);
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .user-info img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            margin-left: 10px;
+        }
+        
+        /* بطاقات الإحصائيات */
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--primary);
+        }
+        
+        .stat-card h3 {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+        
+        .stat-card .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--dark);
+        }
+        
+        .stat-card .change {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #4CAF50;
+        }
+        
+        /* قسم المحادثات */
+        .conversations {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .conversations-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .conversations-header h2 {
+            color: var(--dark);
+        }
+        
+        .conversation {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .conversation:hover {
+            background-color: var(--light);
+        }
+        
+        .conversation-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #eee;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 15px;
+            color: var(--dark);
+            font-weight: bold;
+        }
+        
+        .conversation-info {
+            flex: 1;
+        }
+        
+        .conversation-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .conversation-last-msg {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .conversation-time {
+            color: #999;
+            font-size: 0.8rem;
+        }
+        
+        /* نمط المحتوى النشط */
+        .content-section {
+            display: none;
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        /* نمط لوحة الخدمات */
+        .services-panel {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .services-list {
+            margin-top: 20px;
+        }
+        
+        .service-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+        
+        .service-actions i {
+            margin-right: 10px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .service-actions i:hover {
+            color: var(--primary);
+        }
+        
+        .add-service-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .add-service-btn i {
+            margin-left: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- الشريط الجانبي -->
+        <div class="sidebar">
+            <div class="logo">
+                <h2><i class="fab fa-whatsapp"></i> بوت واتساب</h2>
+            </div>
+            
+            <div class="nav-menu">
+                <div class="nav-item active" onclick="showSection('dashboard')">
+                    <span>لوحة التحكم</span>
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div class="nav-item" onclick="showSection('conversations')">
+                    <span>المحادثات</span>
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="nav-item" onclick="showSection('services')">
+                    <span>إدارة الخدمات</span>
+                    <i class="fas fa-list"></i>
+                </div>
+                <div class="nav-item" onclick="showSection('messages')">
+                    <span>الرسائل التلقائية</span>
+                    <i class="fas fa-reply"></i>
+                </div>
+                <div class="nav-item" onclick="showSection('employees')">
+                    <span>إدارة الموظفين</span>
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="nav-item" onclick="showSection('survey')">
+                    <span>الاستبيانات</span>
+                    <i class="fas fa-poll"></i>
+                </div>
+                <div class="nav-item" onclick="showSection('settings')">
+                    <span>الإعدادات</span>
+                    <i class="fas fa-cog"></i>
+                </div>
+            </div>
+        </div>
+        
+        <!-- المحتوى الرئيسي -->
+        <div class="main-content">
+            <!-- لوحة التحكم -->
+            <div id="dashboard" class="content-section active">
+                <div class="header">
+                    <h1>لوحة التحكم</h1>
+                    <div class="user-info">
+                        <span>مرحباً، أحمد</span>
+                        <img src="https://via.placeholder.com/40" alt="صورة المستخدم">
+                    </div>
+                </div>
+                
+                <div class="stats-cards">
+                    <div class="stat-card">
+                        <h3>المستخدمون النشطون</h3>
+                        <div class="value">1,245</div>
+                        <div class="change"><i class="fas fa-arrow-up"></i> 12% عن الشهر الماضي</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>المحادثات اليوم</h3>
+                        <div class="value">86</div>
+                        <div class="change"><i class="fas fa-arrow-up"></i> 5% عن الأمس</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>التحويلات للموظفين</h3>
+                        <div class="value">32</div>
+                        <div class="change"><i class="fas fa-arrow-down"></i> 3% عن الأمس</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>الاستبيانات المكتملة</h3>
+                        <div class="value">124</div>
+                        <div class="change"><i class="fas fa-arrow-up"></i> 18% عن الأسبوع الماضي</div>
+                    </div>
+                </div>
+                
+                <div class="conversations">
+                    <div class="conversations-header">
+                        <h2>آخر المحادثات</h2>
+                        <button class="btn">عرض الكل</button>
+                    </div>
+                    
+                    <div class="conversation">
+                        <div class="conversation-avatar">م</div>
+                        <div class="conversation-info">
+                            <div class="conversation-name">محمد أحمد</div>
+                            <div class="conversation-last-msg">هل لديكم خدمة التوصيل السريع؟</div>
+                        </div>
+                        <div class="conversation-time">10:45 ص</div>
+                    </div>
+                    
+                    <div class="conversation">
+                        <div class="conversation-avatar">س</div>
+                        <div class="conversation-info">
+                            <div class="conversation-name">سارة محمد</div>
+                            <div class="conversation-last-msg">أريد معرفة أسعار الباقات المتاحة</div>
+                        </div>
+                        <div class="conversation-time">09:30 ص</div>
+                    </div>
+                    
+                    <div class="conversation">
+                        <div class="conversation-avatar">ع</div>
+                        <div class="conversation-info">
+                            <div class="conversation-name">علي محمود</div>
+                            <div class="conversation-last-msg">تم إكمال الاستبيان بنجاح</div>
+                        </div>
+                        <div class="conversation-time">أمس</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- إدارة الخدمات -->
+            <div id="services" class="content-section">
+                <div class="header">
+                    <h1>إدارة الخدمات</h1>
+                    <div class="user-info">
+                        <span>مرحباً، أحمد</span>
+                        <img src="https://via.placeholder.com/40" alt="صورة المستخدم">
+                    </div>
+                </div>
+                
+                <div class="services-panel">
+                    <div class="language-toggle">
+                        <button class="active">العربية</button>
+                        <button>English</button>
+                    </div>
+                    
+                    <h2>قائمة الخدمات الرئيسية</h2>
+                    
+                    <div class="services-list">
+                        <div class="service-item">
+                            <div class="service-name">الباقات والاشتراكات</div>
+                            <div class="service-actions">
+                                <i class="fas fa-edit" title="تعديل"></i>
+                                <i class="fas fa-trash" title="حذف"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="service-item">
+                            <div class="service-name">خدمة العملاء</div>
+                            <div class="service-actions">
+                                <i class="fas fa-edit" title="تعديل"></i>
+                                <i class="fas fa-trash" title="حذف"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="service-item">
+                            <div class="service-name">الاستفسارات الفنية</div>
+                            <div class="service-actions">
+                                <i class="fas fa-edit" title="تعديل"></i>
+                                <i class="fas fa-trash" title="حذف"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="service-item">
+                            <div class="service-name">الاستبيانات</div>
+                            <div class="service-actions">
+                                <i class="fas fa-edit" title="تعديل"></i>
+                                <i class="fas fa-trash" title="حذف"></i>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="add-service-btn">
+                        <span>إضافة خدمة جديدة</span>
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- باقي الأقسام -->
+            <div id="conversations" class="content-section">
+                <!-- محتوى المحادثات -->
+            </div>
+            
+            <div id="messages" class="content-section">
+                <!-- محتوى الرسائل التلقائية -->
+            </div>
+            
+            <div id="employees" class="content-section">
+                <!-- محتوى إدارة الموظفين -->
+            </div>
+            
+            <div id="survey" class="content-section">
+                <!-- محتوى الاستبيانات -->
+            </div>
+            
+            <div id="settings" class="content-section">
+                <!-- محتوى الإعدادات -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        function showSection(sectionId) {
+            // إخفاء كل الأقسام
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // إزالة النشط من كل عناصر القائمة
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // إظهار القسم المطلوب
+            document.getElementById(sectionId).classList.add('active');
+            
+            // إضافة النشط لعنصر القائمة
+            event.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>
